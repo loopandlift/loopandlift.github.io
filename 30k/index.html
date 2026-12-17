@@ -477,7 +477,7 @@ footer a { color: #fff; }
   </div>
 </section>
 
-<footer><a href="../">loopandlift.github.io</a> · <a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a> · <a href="https://www.instagram.com/playloopandlift/" target="_blank" rel="noopener">Instagram</a></footer>
+<footer><a href="../">loopandlift.github.io</a> · <a href="../terms/">Terms</a> · <a href="../privacy/">Privacy</a> · <a href="https://www.instagram.com/loopapark/" target="_blank" rel="noopener">Instagram</a></footer>
 
 <dialog class="lb" id="lb"><button type="button" aria-label="Close" id="lbX">&times;</button><img alt="" id="lbImg"><p id="lbCap"></p></dialog>
 
@@ -496,7 +496,7 @@ for (const box of document.querySelectorAll('[data-mail]')) {
     const email = input.value.trim();
     msg.className = 'msg';
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { msg.classList.add('err'); msg.textContent = 'That email doesn’t look right.'; input.focus(); return; }
-    if (!CFG) { msg.classList.add('err'); msg.textContent = 'Not working right now, sorry. Follow @playloopandlift and try again soon.'; return; }
+    if (!CFG) { msg.classList.add('err'); msg.textContent = 'Not working right now, sorry. Follow @loopapark and try again soon.'; return; }
     btn.disabled = true; msg.textContent = 'Sending…';
     try {
       const r = await fetch(CFG.url + '/functions/v1/game', { method: 'POST', headers: { 'content-type': 'application/json', apikey: CFG.anon, Authorization: 'Bearer ' + CFG.anon },
@@ -594,7 +594,7 @@ else if ('IntersectionObserver' in window) {
   const MS = /*MS*/{"frame":1600,"tower":[445,331,1146,1604],"clip":{"x":335,"y":299,"width":796,"height":1300},"frames":788,"topFrame":379,"emptyHead":1.0666666666666667,"emptyTail":1.1}/*MS*/, W = /*WHEEL*/{"px":1946,"mPerPx":0.05712890625,"z":[-6.2,-4.2,-2.2,0.0,2.2,4.2,6.2],"capPx":686,"capMPerPx":0.008984375,"R":54.65,"N":48}/*WHEEL*/;
   const scene = document.getElementById('scene');
   if (!MS || !W || !('IntersectionObserver' in window)) { scene.classList.remove('wait'); return; }
-  const A = '../assets/', V = '?v=' + /*VER*/1795898170/*VER*/;
+  const A = '../assets/', V = '?v=' + /*VER*/1797501454/*VER*/;
   const ms = document.getElementById('ms'), wheel = document.getElementById('wheel');
   const pct = v => (v / MS.frame) * 100 + '%';
   let vid = null, shown = false, timer = 0;
