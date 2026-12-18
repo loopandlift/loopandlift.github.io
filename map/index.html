@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Loopa Park from above</title>
+<meta name="description" content="Every roller coaster in Loopa Park was picked by a follower. Explore the park from above and tap any coaster to see who picked it.">
+<link rel="icon" type="image/png" href="../play/img/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Loop &amp; Lift">
+<meta property="og:title" content="Loopa Park from above">
+<meta property="og:description" content="Every roller coaster in this park was picked by a follower. Tap one to see who picked it.">
+<meta property="og:url" content="https://loopandlift.github.io/map/">
+<meta property="og:image" content="https://loopandlift.github.io/map/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<style>
+@font-face{font-family:'Lilita One';src:url(fonts/lilita-one-latin-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Fredoka;font-weight:600;src:url(fonts/fredoka-latin-600-normal.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--ink:#2a0948;--rim:#3a0f63;--gold:#ffd23f;--lime:#c6f432}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#d8a982;overflow:hidden;overscroll-behavior:none}
+body{font:600 16px/1.3 Fredoka,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+canvas:active{cursor:grabbing}
+#ov{pointer-events:none}
+.rim{text-shadow:0 2px 0 var(--ink),0 0 3px var(--ink),1px 1px 0 var(--ink),-1px -1px 0 var(--ink),1px -1px 0 var(--ink),-1px 1px 0 var(--ink)}
+header{position:fixed;top:0;left:0;right:0;padding:max(12px,env(safe-area-inset-top)) 14px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
+header img{height:42px;width:auto;display:block;filter:drop-shadow(0 4px 6px rgba(42,9,72,.45))}
+a.follow{pointer-events:auto;flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:linear-gradient(#ffe46b,#f7b21b);color:#3a1d00;font:400 18px 'Lilita One',sans-serif;text-decoration:none;border:2px solid #7a4300;border-radius:8px;box-shadow:0 3px 0 #7a4300}
+a:focus-visible,button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.hint{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));text-align:center;color:var(--lime);font-size:16px;pointer-events:none;transition:opacity .6s}
+.card{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));margin:0 auto;max-width:460px;padding:14px 48px 14px 16px;background:linear-gradient(#3b1266,#260843);border:2px solid var(--gold);border-radius:10px;box-shadow:0 4px 0 #160428,0 10px 30px rgba(0,0,0,.4);transform:translateY(140%);transition:transform .28s cubic-bezier(.2,.9,.3,1.2)}
+.card.on{transform:none}
+.card h2{margin:0 0 6px;font:400 24px/1.1 'Lilita One',sans-serif;color:var(--gold)}
+.card .by{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;color:var(--lime);font-size:17px}
+.card .by a{color:var(--lime);text-decoration:none;border-bottom:2px solid rgba(198,244,50,.5)}
+.card .likes{display:inline-flex;align-items:center;gap:5px;color:var(--gold)}
+.card .likes svg{width:18px;height:18px}
+.card q{display:block;margin-top:8px;color:var(--gold);font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.card .own{color:var(--lime);font-size:16px}
+.card button{position:absolute;top:6px;right:6px;width:40px;height:40px;padding:0;border:0;background:none;color:var(--gold);cursor:pointer}
+.card button svg{width:22px;height:22px}
+@media (prefers-reduced-motion:reduce){.card,.hint{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="map" aria-label="Aerial map of Loopa Park. Drag to move, pinch or scroll to zoom, tap a roller coaster to see who picked it."></canvas>
+<canvas id="ov" aria-hidden="true"></canvas>
+<header>
+  <img src="logo.webp" alt="Loop &amp; Lift" width="578" height="120">
+  <a class="follow" href="https://www.instagram.com/loopapark/">Follow</a>
+</header>
+<div class="hint rim" id="hint">Tap a roller coaster to see who picked it</div>
+<div class="card" id="card" role="dialog" aria-live="polite" aria-hidden="true">
+  <h2 id="cName"></h2>
+  <div id="cBody"></div>
+  <button id="cClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+</div>
+<script>
+{
+// ---- drawing: WebGL2 with mipmapped tiles (a 2D canvas shrinks without mipmaps: thin rails sparkle as the map moves)
+const cv = document.getElementById('map'), ov = document.getElementById('ov'), octx = ov.getContext('2d');
+let M = null, RIDES = [], PICKS = {}, vw = 0, vh = 0, dpr = 1;
+// the view: image pixel at the screen's top-left (x, y) and CSS px per image px (s)
+const V = { x: 0, y: 0, s: 1 };
+let minS = 0.05, maxS = 1;
+let sel = null;            // the tapped coaster
+const BG = [0.847,0.663,0.510];
+
+const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
+let ctx2 = null;
+if (!gl) ctx2 = cv.getContext('2d');
+let prog, uRect, uView, uTex;
+if (gl) {
+  const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, `#version 300 es
+in vec2 a; uniform vec4 uRect; uniform vec2 uView; out vec2 v;
+void main(){ v = a; vec2 p = uRect.xy + a * uRect.zw; gl_Position = vec4(p.x / uView.x * 2. - 1., 1. - p.y / uView.y * 2., 0., 1.); }`));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `#version 300 es
+precision mediump float; in vec2 v; uniform sampler2D uTex; out vec4 o;
+void main(){ o = vec4(texture(uTex, v).rgb, 1.); }`));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  uRect = gl.getUniformLocation(prog, 'uRect'); uView = gl.getUniformLocation(prog, 'uView'); uTex = gl.getUniformLocation(prog, 'uTex');
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform1i(uTex, 0);
+}
+
+// tiles: key 'l/x_y' (l = -1 the poster) -> { st: 0 loading | 1 decoded | 2 on the GPU, tex | bmp | img, w, h, used }
+const tiles = new Map();
+const ready = [];          // decoded, waiting to go up to the GPU (a few a frame, so nothing hitches)
+// a phone has little memory: this many sharp tiles on the GPU at most (~5.6 MB each with mipmaps)
+const BUDGET = 44;
+let frame = 0;
+
+function limits() {
+  // zoomed all the way out the picture still fills the whole screen; all the way in one picture pixel ~ 1.25 screen pixels
+  minS = Math.max(vw / M.w, vh / M.h);
+  maxS = Math.max(minS, 1.25 / dpr);
+}
+function clamp() {
+  V.s = Math.min(maxS, Math.max(minS, V.s));
+  V.x = Math.min(M.w - vw / V.s, Math.max(0, V.x));
+  V.y = Math.min(M.h - vh / V.s, Math.max(0, V.y));
+}
+let queued = 0;
+function redraw() { if (!queued) queued = requestAnimationFrame(draw); }
+function level() {
+  // the coarsest level drawn no more than 1.4x enlarged (sharp), never a level shrunk far (wasted memory)
+  const k = V.s * dpr;
+  for (let i = 0; i < M.levels.length; i++) if (M.levels[i].w / M.w * 1.4 >= k) return i;
+  return M.levels.length - 1;
+}
+function range(l, pad) {
+  const lv = M.levels[l], f = lv.w / M.w, T = M.tile;
+  return [Math.max(0, Math.floor((V.x - pad / V.s) * f / T)), Math.max(0, Math.floor((V.y - pad / V.s) * f / T)),
+    Math.min(lv.nx - 1, Math.floor((V.x + (vw + pad) / V.s) * f / T)), Math.min(lv.ny - 1, Math.floor((V.y + (vh + pad) / V.s) * f / T))];
+}
+
+function load(key, url) {
+  const t = { st: 0, used: frame };
+  tiles.set(key, t);
+  fetch(url).then(r => r.blob()).then(b => gl ? createImageBitmap(b) : new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(b); }))
+    .then(bmp => {
+      if (tiles.get(key) !== t) { bmp.close?.(); return; }
+      t.w = bmp.width; t.h = bmp.height;
+      if (gl) { t.bmp = bmp; t.st = 1; ready.push(t); } else { t.img = bmp; t.st = 2; }
+      redraw();
+    }).catch(() => tiles.delete(key));
+}
+function upload(t) {
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, t.bmp);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  t.bmp.close(); t.bmp = null; t.tex = tex; t.st = 2;
+}
+function drop(key) {
+  const t = tiles.get(key);
+  if (t?.tex) gl.deleteTexture(t.tex);
+  t?.bmp?.close?.();
+  tiles.delete(key);
+}
+
+function quad(t, x, y, w, h) {
+  // (x, y, w, h) in picture pixels -> device pixels on the canvas
+  const k = V.s * dpr;
+  t.used = frame;
+  if (gl) {
+    gl.bindTexture(gl.TEXTURE_2D, t.tex);
+    gl.uniform4f(uRect, (x - V.x) * k, (y - V.y) * k, w * k, h * k);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  } else {
+    ctx2.drawImage(t.img, (x - V.x) * k, (y - V.y) * k, w * k + 0.6, h * k + 0.6);
+  }
+}
+function draw() {
+  queued = 0;
+  if (!M) return;
+  frame++;
+  // up to 3 decoded tiles go up to the GPU a frame (each ~ a few ms with its mipmaps)
+  let up = 0;
+  while (ready.length && up < 3) { const t = ready.shift(); if (t.st === 1) { upload(t); up++; } }
+  if (ready.length) redraw();
+
+  if (gl) {
+    gl.viewport(0, 0, cv.width, cv.height);
+    gl.uniform2f(uView, cv.width, cv.height);
+    gl.clearColor(BG[0], BG[1], BG[2], 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  } else {
+    ctx2.setTransform(1, 0, 0, 1, 0, 0);
+    ctx2.imageSmoothingEnabled = true; ctx2.imageSmoothingQuality = 'high';
+    ctx2.fillStyle = `rgb(${BG.map(c => c * 255).join(',')})`; ctx2.fillRect(0, 0, cv.width, cv.height);
+  }
+  const L = level();
+  // what to show: each tile of level L; where one isn't ready yet, the coarser level under it (only there)
+  const missing = [];
+  { const lv = M.levels[L], f = lv.w / M.w, T = M.tile, [x0, y0, x1, y1] = range(L, 0);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const t = tiles.get(L + '/' + x + '_' + y);
+      if (t && t.st === 2) continue;
+      missing.push([x * T / f, y * T / f, (x + 1) * T / f, (y + 1) * T / f]);
+    } }
+  const covers = (l, x, y) => {
+    const f = M.levels[l].w / M.w, T = M.tile, a = x * T / f, b = y * T / f, c = a + T / f, d = b + T / f;
+    return missing.some(m => m[0] < c && m[2] > a && m[1] < d && m[3] > b);
+  };
+  if (missing.length) {
+    const p = tiles.get('poster');
+    if (p && p.st === 2) quad(p, 0, 0, M.w, M.h);
+    for (let l = 0; l < L; l++) {
+      const f = M.levels[l].w / M.w, T = M.tile, [x0, y0, x1, y1] = range(l, 0);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const t = tiles.get(l + '/' + x + '_' + y);
+        if (t && t.st === 2 && covers(l, x, y)) quad(t, x * T / f, y * T / f, t.w / f, t.h / f);
+      }
+    }
+  }
+  { const f = M.levels[L].w / M.w, T = M.tile, [x0, y0, x1, y1] = range(L, 0);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const t = tiles.get(L + '/' + x + '_' + y);
+      if (t && t.st === 2) quad(t, x * T / f, y * T / f, t.w / f, t.h / f);
+    } }
+  drawSel();
+  fetchTiles(L);
+}
+function drawSel() {
+  octx.setTransform(1, 0, 0, 1, 0, 0);
+  octx.clearRect(0, 0, ov.width, ov.height);
+  if (!sel) return;
+  octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  octx.beginPath();
+  const p = sel.pts;
+  for (let i = 0; i < p.length; i += 2) {
+    const sx = (p[i] - V.x) * V.s, sy = (p[i + 1] - V.y) * V.s;
+    if (i && Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) > 400) octx.moveTo(sx, sy); else i ? octx.lineTo(sx, sy) : octx.moveTo(sx, sy);
+  }
+  octx.lineJoin = octx.lineCap = 'round';
+  octx.strokeStyle = 'rgba(42,9,72,.85)'; octx.lineWidth = 9; octx.stroke();
+  octx.shadowColor = '#c6f432'; octx.shadowBlur = 14;
+  octx.strokeStyle = '#c6f432'; octx.lineWidth = 4.5; octx.stroke();
+}
+function fetchTiles(L) {
+  // the coarsest level always (a whole fallback for 12 tiles), the wanted one round the view, nearest the middle first
+  if (!tiles.has('poster')) load('poster', 'poster.webp');
+  for (let y = 0; y < M.levels[0].ny; y++) for (let x = 0; x < M.levels[0].nx; x++) if (!tiles.has('0/' + x + '_' + y)) load('0/' + x + '_' + y, `z1/${x}_${y}.webp`);
+  const [x0, y0, x1, y1] = range(L, 160);
+  const T = M.tile, f = M.levels[L].w / M.w, cx = (V.x + vw / 2 / V.s) * f / T, cy = (V.y + vh / 2 / V.s) * f / T;
+  const want = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (!tiles.has(L + '/' + x + '_' + y)) want.push([x, y]);
+  want.sort((a, b) => Math.hypot(a[0] + .5 - cx, a[1] + .5 - cy) - Math.hypot(b[0] + .5 - cx, b[1] + .5 - cy));
+  const inflight = [...tiles.values()].filter(t => t.st === 0).length;
+  for (const [x, y] of want.slice(0, Math.max(0, 6 - inflight))) load(L + '/' + x + '_' + y, `z${L + 1}/${x}_${y}.webp`);
+  // over budget: let go of the sharp tiles used longest ago (never the coarsest level, never one on screen now)
+  const sharp = [...tiles.entries()].filter(([k]) => k !== 'poster' && !k.startsWith('0/'));
+  if (sharp.length > BUDGET) {
+    sharp.sort((a, b) => a[1].used - b[1].used);
+    for (const [k, t] of sharp.slice(0, sharp.length - BUDGET)) if (t.used < frame) drop(k);
+  }
+}
+
+function resize() {
+  vw = innerWidth; vh = innerHeight; dpr = Math.min(devicePixelRatio || 1, 3);
+  cv.width = ov.width = Math.round(vw * dpr); cv.height = ov.height = Math.round(vh * dpr);
+  if (!M) return;
+  limits(); clamp(); redraw();
+}
+if (gl) cv.addEventListener('webglcontextlost', e => e.preventDefault());
+if (gl) cv.addEventListener('webglcontextrestored', () => location.reload());
+
+function zoomAt(sx, sy, k) {
+  const ix = V.x + sx / V.s, iy = V.y + sy / V.s;
+  V.s = Math.min(maxS, Math.max(minS, V.s * k));
+  V.x = ix - sx / V.s; V.y = iy - sy / V.s;
+  clamp(); redraw();
+}
+let anim = 0;
+function glide(sx, sy, k) {
+  cancelAnimationFrame(anim);
+  const start = performance.now(), s0 = V.s, ix = V.x + sx / V.s, iy = V.y + sy / V.s;
+  const s1 = Math.min(maxS, Math.max(minS, s0 * k));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step = now => {
+    const t = reduce ? 1 : Math.min(1, (now - start) / 300), e = 1 - (1 - t) ** 3;
+    V.s = s0 * (s1 / s0) ** e; V.x = ix - sx / V.s; V.y = iy - sy / V.s;
+    clamp(); redraw();
+    if (t < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+
+// ---- tapping a coaster: who picked it
+const card = document.getElementById('card'), cName = document.getElementById('cName'), cBody = document.getElementById('cBody');
+const NAMES = { 'Leviathan 2': 'Leviathan' };
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const HEART = '<svg viewBox="0 0 24 24" fill="#ff4fa0" stroke="#2a0948" stroke-width="1.5"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.7 1.3 5.3 3.2 1.6-1.9 3.1-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+function pickAt(sx, sy) {
+  const ix = V.x + sx / V.s, iy = V.y + sy / V.s, lim = 26 / V.s;
+  let best = null, bd = lim;
+  for (const r of RIDES) {
+    const p = r.pts;
+    for (let i = 2; i < p.length; i += 2) {
+      const ax = p[i - 2], ay = p[i - 1], bx = p[i], by = p[i + 1], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+      if (L2 > 160000) continue;
+      const t = L2 ? Math.max(0, Math.min(1, ((ix - ax) * dx + (iy - ay) * dy) / L2)) : 0;
+      const d = Math.hypot(ix - ax - t * dx, iy - ay - t * dy);
+      if (d < bd) { bd = d; best = r; }
+    }
+  }
+  return best;
+}
+function show(r) {
+  sel = r;
+  if (!r) { card.classList.remove('on'); card.setAttribute('aria-hidden', 'true'); redraw(); return; }
+  const p = PICKS[r.name];
+  cName.textContent = NAMES[r.name] || r.name;
+  cBody.innerHTML = p
+    ? `<div class="by">Picked by <a href="https://www.instagram.com/${encodeURIComponent(p.user)}/" target="_blank" rel="noopener">@${esc(p.user)}</a><span class="likes">${HEART}${p.likes} ${p.likes === 1 ? 'like' : 'likes'}</span></div><q>${esc(p.text)}</q>`
+    : `<div class="own">One of the park's own coasters</div>`;
+  card.classList.add('on'); card.setAttribute('aria-hidden', 'false');
+  hint.style.opacity = 0;
+  redraw();
+}
+document.getElementById('cClose').addEventListener('click', () => show(null));
+
+// ---- fingers and mouse: one pointer drags, two pinch (zoom about their middle, and move with it); a tap picks
+const P = new Map();
+let last = null, lastTap = 0, tapTimer = 0, vel = { x: 0, y: 0, t: 0 }, coast = 0, down = null, moved = 0;
+function mid() { const a = [...P.values()]; return a.length > 1 ? { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) } : { x: a[0].x, y: a[0].y, d: 0 }; }
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  cancelAnimationFrame(anim); cancelAnimationFrame(coast);
+  P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  last = mid(); vel = { x: 0, y: 0, t: performance.now() };
+  if (P.size === 1) { down = { x: e.clientX, y: e.clientY, t: performance.now() }; moved = 0; } else down = null;
+});
+cv.addEventListener('pointermove', e => {
+  if (!P.has(e.pointerId)) return;
+  P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const m = mid();
+  if (down) moved = Math.max(moved, Math.hypot(m.x - down.x, m.y - down.y));
+  if (last && P.size > 1 && last.d > 0) {
+    const ix = V.x + last.x / V.s, iy = V.y + last.y / V.s;
+    V.s = Math.min(maxS, Math.max(minS, V.s * m.d / last.d));
+    V.x = ix - m.x / V.s; V.y = iy - m.y / V.s;
+  } else if (last) {
+    V.x -= (m.x - last.x) / V.s; V.y -= (m.y - last.y) / V.s;
+    const now = performance.now(), dt = Math.max(1, now - vel.t);
+    const w = Math.min(1, dt / 40); vel = { x: vel.x * (1 - w) + (m.x - last.x) / dt * w, y: vel.y * (1 - w) + (m.y - last.y) / dt * w, t: now };
+  }
+  last = m; clamp(); redraw(); if (moved > 8) seen();
+});
+function up(e) {
+  if (!P.has(e.pointerId)) return;
+  P.delete(e.pointerId);
+  last = P.size ? mid() : null;
+  if (!P.size && down && moved < 9 && performance.now() - down.t < 450 && e.type === 'pointerup') {
+    const now = performance.now(), x = e.clientX, y = e.clientY;
+    if (now - lastTap < 320) { clearTimeout(tapTimer); lastTap = 0; glide(x, y, 2.2); }
+    else { lastTap = now; tapTimer = setTimeout(() => show(pickAt(x, y)), 260); }
+    down = null; return;
+  }
+  down = null;
+  if (!P.size && performance.now() - vel.t < 80 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let vx = vel.x, vy = vel.y, t0 = performance.now();
+    const step = now => {
+      const dt = now - t0; t0 = now;
+      V.x -= vx * dt / V.s; V.y -= vy * dt / V.s; vx *= 0.92; vy *= 0.92;
+      clamp(); redraw();
+      if (Math.hypot(vx, vy) > 0.02) coast = requestAnimationFrame(step);
+    };
+    coast = requestAnimationFrame(step);
+  }
+}
+cv.addEventListener('pointerup', up);
+cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+addEventListener('keydown', e => {
+  const k = { ArrowLeft: [-80, 0], ArrowRight: [80, 0], ArrowUp: [0, -80], ArrowDown: [0, 80] }[e.key];
+  if (k) { V.x += k[0] / V.s; V.y += k[1] / V.s; clamp(); redraw(); }
+  if (e.key === '+' || e.key === '=') glide(vw / 2, vh / 2, 1.5);
+  if (e.key === '-') glide(vw / 2, vh / 2, 1 / 1.5);
+  if (e.key === 'Escape') show(null);
+});
+
+const hint = document.getElementById('hint');
+let hid = false;
+function seen() { if (!hid) { hid = true; setTimeout(() => { if (!sel) hint.style.opacity = 0; }, 2500); } }
+
+addEventListener('resize', resize);
+resize();
+Promise.all(['tiles.json', 'rides.json', 'picks.json'].map(u => fetch(u).then(r => r.json()))).then(([m, rides, picks]) => {
+  M = m; RIDES = rides; PICKS = picks;
+  limits();
+  // open on the middle of the park, zoomed all the way out
+  V.s = minS;
+  V.x = M.w * 0.5 - vw / 2 / V.s; V.y = M.h * 0.6 - vh / 2 / V.s;
+  clamp(); redraw();
+});
+}
+</script>
+</body>
+</html>
