@@ -124,7 +124,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .seat { height: 100svh; min-height: 560px; padding-top: calc(clamp(56px, 8vw, 100px) * .5); background: #2f7fd6; }
 .seat .film::after { content: ''; position: absolute; inset: 60% 0 0; background: linear-gradient(180deg, rgba(27, 13, 58, 0), rgba(27, 13, 58, .5)); }
 
-/* ---------- 5 PM, a whole world: fourteen looks, a place of its own each */
+/* ---------- 5 PM, a whole world: fourteen looks, a place of its own each (no board here: it hid the film - the owner) */
 .world { height: 100svh; min-height: 600px; padding-top: calc(var(--aw) * .36); overflow: clip; }
 .gate .film { background-image: url(../play/img/f-hero-wide.webp); }
 .world .film .v { position: absolute; inset: 0; opacity: 0; background: 50% 50% / cover no-repeat; } .world .film .v.on { opacity: 1; } .soft { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
@@ -182,8 +182,8 @@ footer { background: #16092e; padding: 26px 20px max(30px, env(safe-area-inset-b
   .poster b { font-size: clamp(33px, 9.4vw, 58px); color: #fff; text-shadow: var(--rim); } .poster p { font: 400 clamp(18px, 4.9vw, 28px)/1.2 var(--d); letter-spacing: .015em; text-shadow: var(--rim); }
   .poster .n { background: none; box-shadow: none; padding: 0; rotate: none; color: var(--gold); font-size: clamp(27px, 7.4vw, 46px); text-shadow: var(--rim); }
   .seat, .world, .crowd { height: auto; min-height: 0; } .seat .film, .world .film, .crowd .film { margin-top: -7vw; } .seat { padding-bottom: 0; } .seat .film { aspect-ratio: 4 / 3.6; }
-  .world { display: flex; flex-direction: column; overflow: clip; } .world::before { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(#150b45, #43208a 60%); opacity: 0; transition: opacity .3s; } .world.dark::before { opacity: 1; }
-  /* no grass here (the owner): the fourteen little pictures in the sky under the board, then the film down to the next awning, its name on the film's foot */
+  .world { display: flex; flex-direction: column; overflow: clip; padding-top: 60px; /* (the round pictures start under the bar's board and loop) */ } .world::before { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(#150b45, #43208a 60%); opacity: 0; transition: opacity .3s; } .world.dark::before { opacity: 1; }
+  /* no grass here (the owner): the fourteen little pictures in the sky under the awning, then the film down to the next awning, its name on the film's foot */
   .world .foot { display: contents; } .world .cards { order: 1; position: relative; z-index: 1; margin-top: -4px; } .world .film { order: 2; margin-top: -9vw; } .world .big { order: 3; position: relative; z-index: 1; text-align: center; font-size: clamp(42px, 12vw, 72px); line-height: 1; margin: -1.26em 0 .26em; }
   .cards { padding: 20px 20px 22px; gap: 18px; } .cards button { flex-basis: clamp(78px, 21vw, 120px); aspect-ratio: 1; border-radius: 50%; }
   .crowd { padding-bottom: clamp(170px, 46vw, 320px); } .crowd::after { content: ''; position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: calc(clamp(170px, 46vw, 320px) + 9.8vw); background: url(../play/img/hill.webp) 50% 0 / 160% 125vw no-repeat; } .walk { height: 330px; z-index: 3; }
@@ -230,7 +230,7 @@ footer { background: #16092e; padding: 26px 20px max(30px, env(safe-area-inset-b
 
 <section class="scene world" id="world">
   <div class="awning"></div>
-  <h2 class="board"><img src="../play/img/p-h-world.webp" alt="One click. A whole world." loading="lazy"></h2>
+  <h2 class="t">One click. A whole world.</h2>
   <div class="film" id="worldFilm"></div>
   <div class="foot"><p class="big" id="worldName" aria-live="polite"></p><div class="cards" id="cards" role="group" aria-label="Pick a look"></div></div>
 </section>
