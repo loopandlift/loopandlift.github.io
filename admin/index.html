@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Loop &amp; Lift Admin</title>
+<title>Loopa Park Admin</title>
 <style>
 @font-face { font-family: 'Fredoka'; font-weight: 700; font-display: swap; src: url(../assets/fonts/fredoka-latin-700-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Fredoka'; font-weight: 600; font-display: swap; src: url(../assets/fonts/fredoka-latin-600-normal.woff2) format('woff2'); }
@@ -283,7 +283,7 @@ details > summary { cursor: pointer; font-weight: 600; font-size: 14px; }
   <!-- sign in: email + password, or a one-time link to the owner's email (no public sign-ups) -->
   <section class="login hidden" id="login">
     <h1>Admin sign in</h1>
-    <p>Only the Loop &amp; Lift team can sign in here.</p>
+    <p>Only the Loopa Park team can sign in here.</p>
     <form id="loginForm">
       <input type="email" id="loginEmail" required placeholder="you@mail.com" autocomplete="username">
       <input type="password" id="loginPass" placeholder="Password" autocomplete="current-password" style="margin-top:10px">
@@ -357,7 +357,7 @@ const first = t => (t.name || '').trim().split(/\s+/)[0] || 'there';
 const MAILS = {
   pending: t => ({ s: `Hey ${first(t)}, got your tester sign-up!`, b: `Hey ${first(t)}!
 
-It's Elio, the guy building Loop & Lift. I just saw your sign-up and honestly it made my day.
+It's Elio, the guy building Loopa Park. I just saw your sign-up and honestly it made my day.
 
 I'm building this game mostly on my own, so every person who wants to try it means a lot to me. I'll send you the test build as soon as the next one is ready, hopefully soon :)
 
@@ -367,7 +367,7 @@ Talk soon,
 Elio` }),
   approved: t => ({ s: `${first(t)}, you're in!`, b: `Hey ${first(t)}!
 
-You're in. You're one of the very first people to play Loop & Lift.
+You're in. You're one of the very first people to play Loopa Park.
 
 Here's the test build: [LINK]
 
@@ -377,12 +377,12 @@ Can't wait to see your park.
 Elio` }),
   invited: t => ({ s: `How's your park going, ${first(t)}?`, b: `Hey ${first(t)},
 
-Quick one: how's Loop & Lift treating you? What did you build so far?
+Quick one: how's Loopa Park treating you? What did you build so far?
 
 Anything that felt confusing, broken or just not fun, tell me. Even one line helps a lot.
 
 Elio` }),
-  rejected: t => ({ s: 'About the Loop & Lift test', b: `Hey ${first(t)},
+  rejected: t => ({ s: 'About the Loopa Park test', b: `Hey ${first(t)},
 
 Thank you so much for signing up, really.
 
@@ -1425,7 +1425,7 @@ async function loadWishlist() {
   const day = 864e5, now = Date.now();
   const today = rows.filter(r => now - new Date(r.created_at) < day).length, week = rows.filter(r => now - new Date(r.created_at) < 7 * day).length;
   el.innerHTML = `
-    <div class="vh"><h2>Wishlist</h2><span class="sub">People waiting for the download (the Instagram page loopandlift.github.io/30k)</span><button class="tool" data-reload type="button">${ICON.refresh}Refresh</button></div>
+    <div class="vh"><h2>Wishlist</h2><span class="sub">People waiting for the download (the Instagram page loopapark.com/30k)</span><button class="tool" data-reload type="button">${ICON.refresh}Refresh</button></div>
     <div class="panel"><h3>${num(rows.length)} people <span class="sub">${num(today)} in the last day · ${num(week)} in the last week</span>
       ${rows.length ? `<button class="tool sm" type="button" id="wiCopy" style="margin-left:auto">${ICON.copy}Copy all emails</button>` : ''}</h3>
       ${rows.length ? `<div class="tw"><table class="tbl"><tr><th>Email</th><th>From</th><th>Joined</th><th>Welcome email</th><th></th></tr>
