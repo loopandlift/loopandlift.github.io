@@ -78,21 +78,17 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .say { font: 400 clamp(19px, 2vw, 27px)/1.25 var(--d); letter-spacing: .015em; text-shadow: var(--rim); margin: 0; text-wrap: balance; }
 .paper { background: var(--paper); color: var(--paper-ink); box-shadow: 0 0 0 3px var(--ink), 0 8px 0 3px rgba(27, 13, 58, .55); }
 
-/* ---------- the bar: the small sign, the list, the park's clock */
+/* ---------- the bar: the small sign, the list, a little loop with its train */
 .bar { position: fixed; z-index: 40; inset: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: max(8px, env(safe-area-inset-top, 0px)) var(--safe) 0; pointer-events: none; }
 .bar > * { pointer-events: auto; }
 .bar .mini { width: clamp(84px, 9vw, 122px); filter: drop-shadow(0 4px 5px rgba(20, 6, 50, .5)); }
 .bar .mini, .bar .prop { opacity: 0; visibility: hidden; translate: 0 -120%; transition: translate .4s cubic-bezier(.3, 1.5, .5, 1), opacity .2s, visibility 0s .4s, scale .18s; }
 .bar.on .mini, .bar.on .prop { opacity: 1; visibility: visible; translate: 0 0; transition: translate .4s cubic-bezier(.3, 1.5, .5, 1), opacity .2s, scale .18s; }
 .bar .prop { --w: clamp(150px, 15vw, 206px); margin-left: auto; }
-.clock { position: relative; width: clamp(50px, 5vw, 70px); aspect-ratio: 1; flex: none; filter: drop-shadow(0 5px 6px rgba(20, 6, 50, .45)); }
-.bar:not(.on) .clock { margin-left: auto; }
-.clock img { position: absolute; }
-.clock .f { inset: 0; width: 100%; }
-.clock .hh, .clock .hm { left: 50%; transform-origin: 50% 83.3%; translate: -50% 0; width: auto; }
-.clock .hh { height: 27%; bottom: 45.5%; } .clock .hm { height: 40%; bottom: 43.3%; }
+.loop { width: clamp(58px, 5.4vw, 78px); aspect-ratio: 1; flex: none; background: 0 0 / 4800% 100% no-repeat; filter: drop-shadow(0 5px 6px rgba(20, 6, 50, .45)); }
+.bar:not(.on) .loop { margin-left: auto; }
 
-@media (max-width: 720px) { .board { margin-top: 0; } .bar .mini { display: none; } .bar .prop { margin-left: 0; } .bar .clock { margin-left: auto; } .bar:not(.on) .clock { opacity: 0; } }
+@media (max-width: 720px) { .board { margin-top: 0; } .bar .mini { display: none; } .bar .prop { margin-left: 0; } .bar .loop { margin-left: auto; } .bar:not(.on) .loop { opacity: 0; } }
 
 /* ---------- 10:00, the gate: the film, the logo, two boards */
 .gate { height: 100vh; height: 100svh; min-height: 560px; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; text-align: center; padding: max(26px, 4.4svh) var(--safe) calc(var(--aw) * .5 + 16px); }
@@ -201,11 +197,11 @@ footer { background: #16092e; padding: 26px 20px max(30px, env(safe-area-inset-b
 <header class="bar" id="bar">
   <a class="mini" href="#gate"><img fetchpriority="low" src="../play/img/logo-small.webp" alt="Loopa Park" width="240" height="117"></a>
   <a class="prop k30" href="#list" data-list><img src="../play/img/p-cta.webp" alt="Get on the list" width="966" height="325"><img src="../play/img/p-cta-b.webp" alt="" fetchpriority="low" width="966" height="325"></a>
-  <div class="clock" aria-hidden="true"><img class="f" fetchpriority="low" src="../play/img/p-clock.webp" alt=""><img class="hh" fetchpriority="low" src="../play/img/p-hand-h.webp" alt=""><img class="hm" fetchpriority="low" src="../play/img/p-hand-m.webp" alt=""></div>
+  <div class="loop" aria-hidden="true"></div>
 </header>
 
 <main>
-<section class="scene gate" id="gate" data-hour="10">
+<section class="scene gate" id="gate">
   <div class="film" data-film="hero" data-now></div>
   <h1 class="logo" id="logo"><span class="t">Loopa Park</span><picture><source media="(max-aspect-ratio: 1/1), (max-width: 720px)" srcset="../play/img/logo.p.webp"><img src="../play/img/logo.webp" alt="" width="1436" height="702"></picture></h1>
   <div class="in hill">
@@ -220,26 +216,26 @@ footer { background: #16092e; padding: 26px 20px max(30px, env(safe-area-inset-b
   <a class="prop come" href="#rides" aria-label="Come in"><img src="../play/img/p-down.webp" alt=""></a>
 </section>
 
-<section class="scene rides" id="rides" data-hour="14">
+<section class="scene rides" id="rides">
   <div class="awning"></div>
   <h2 class="board"><img src="../play/img/p-h-ride.webp" alt="Pick your scream" loading="lazy"></h2>
   <div class="posters" id="posters"></div>
 </section>
 
-<section class="scene seat" id="seat" data-hour="16">
+<section class="scene seat" id="seat">
   <div class="flags"></div>
   <h2 class="board"><img src="../play/img/p-h-seat.webp" alt="Front row. Hold tight!" loading="lazy"></h2>
   <div class="film" data-film="seat"></div>
 </section>
 
-<section class="scene world" id="world" data-hour="17">
+<section class="scene world" id="world">
   <div class="awning"></div>
   <h2 class="board"><img src="../play/img/p-h-world.webp" alt="One click. A whole world." loading="lazy"></h2>
   <div class="film" id="worldFilm"></div>
   <div class="foot"><p class="big" id="worldName" aria-live="polite"></p><div class="cards" id="cards" role="group" aria-label="Pick a look"></div></div>
 </section>
 
-<section class="scene crowd" id="crowd" data-hour="18">
+<section class="scene crowd" id="crowd">
   <div class="flags"></div>
   <h2 class="board"><img src="../play/img/p-h-guests.webp" alt="Look who's coming" loading="lazy"></h2>
   <p class="say">Which one is you? Tap it.</p>
@@ -247,7 +243,7 @@ footer { background: #16092e; padding: 26px 20px max(30px, env(safe-area-inset-b
   <div class="walk" id="walk"></div>
 </section>
 
-<section class="scene night" id="list" data-hour="21">
+<section class="scene night" id="list">
   <div class="awning"></div>
   <div class="film sky"></div><canvas class="fw" id="fw" aria-hidden="true"></canvas>
   <h2 class="prop sign k30"><img src="../play/img/p-gate.webp" alt="The gates open at 30,000 followers" loading="lazy"><img src="../play/img/p-gate-b.webp" alt="" loading="lazy"></h2>
@@ -334,9 +330,9 @@ else {
   }
 }
 
-// ---------- the clock goes round as you walk through the day
-const bar = $('#bar'), scenes = $$('[data-hour]'), hh = $('.clock .hh'), hm = $('.clock .hm');
-const onScroll = () => { bar.classList.toggle('on', scrollY > innerHeight * 0.62); const y = scrollY + innerHeight / 2; let h = 21; for (let i = 0; i < scenes.length; i++) { const a = scenes[i].offsetTop + scenes[i].offsetHeight / 2, n = scenes[i + 1]; if (!i && y < a) { h = +scenes[0].dataset.hour; break; } if (!n) break; const b = n.offsetTop + n.offsetHeight / 2; if (y < b) { const k = clamp((y - a) / (b - a), 0, 1); h = +scenes[i].dataset.hour + (n.dataset.hour - scenes[i].dataset.hour) * k; break; } } hh.style.rotate = h * 30 + 'deg'; hm.style.rotate = h * 360 + 'deg'; };
+// ---------- the little loop in the bar: a strip of 48 pictures, a lap every two seconds, quicker while the page is moving
+const bar = $('#bar'), loop = $('.loop'), onScroll = () => { bar.classList.toggle('on', scrollY > innerHeight * 0.62); push = Math.min(2.2, push + Math.abs(scrollY - was) / 260); was = scrollY; }; let push = 0, was = scrollY;
+first.then(() => { const i = new Image(); i.onload = () => { loop.style.backgroundImage = `url(${i.src})`; if (calm) return; let k = 0, t0 = 0, at = -1; const turn = t => { requestAnimationFrame(turn); const dt = Math.min(0.1, (t - t0) / 1000); t0 = t; push *= Math.exp(-dt * 1.6); k = (k + dt * 24 * (1 + push)) % 48; const n = Math.floor(k); if (n !== at && (innerWidth > 720 || bar.classList.contains('on'))) { at = n; loop.style.backgroundPositionX = n / 47 * 100 + '%'; } }; requestAnimationFrame(turn); }; i.src = IMG + 'p-loop.webp' + VER; });
 addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
 
 // ---------- six rides
