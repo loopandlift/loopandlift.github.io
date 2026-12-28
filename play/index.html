@@ -167,12 +167,12 @@ footer { background: #16092e; padding: 26px 20px max(30px, env(safe-area-inset-b
   .only-up { display: block; }
   .scene > .film:not(.sky) { position: relative; inset: auto; z-index: -1; aspect-ratio: 4 / 3; -webkit-mask-image: linear-gradient(#0000, #000 24%); mask-image: linear-gradient(#0000, #000 24%); }
   .scene > .film::after { display: none; }
-  .gate, .rides, .seat, .world, .crowd { background: #57a9f3 url(../play/img/bg-sky.webp) 50% 0 / auto 440px no-repeat; }
+  .gate, .rides, .seat, .world, .crowd { background: #57a9f3 url(../play/img/bg-sky.webp) 50% 0 / max(100%, 688px) 440px no-repeat; }
   .flags { top: calc(var(--aw) * -.5); height: var(--aw); background: url(../play/img/p-awning.webp) 50% 0 / auto 100% repeat-x; filter: drop-shadow(0 10px 10px rgba(20, 6, 50, .4)); }
-  .hill { position: relative; z-index: 1; margin-top: -17vw; } .hill::before { content: ''; position: absolute; z-index: -1; inset: 0 0 calc(var(--aw) * -.5 - 40px); background: url(../play/img/hill.webp) 50% 0 / 135% auto no-repeat; }
-  .gate { height: auto; min-height: 100svh; grid-template: auto auto 1fr / minmax(0, 1fr); padding: max(14px, 2svh) 0 calc(var(--aw) * .5 + 12px); overflow: clip; }
-  .gate::after { display: none; } .gate .logo { order: 1; width: min(80vw, 460px, 44svh); z-index: 2; } .gate .film { order: 2; width: 100%; margin-top: -9vw; } .gate .in { order: 3; grid-row: auto; width: 100%; align-content: space-evenly; gap: 8px; padding: 15vw 16px 0; }
-  .gate .big { font-size: clamp(27px, 7.8vw, 48px); } .gate .main { --w: min(72vw, 400px); } .gate .two { --w: min(47vw, 260px); } .gate .say { font-size: clamp(17px, 4.6vw, 26px); }
+  .hill { position: relative; z-index: 1; margin-top: -10vw; } .hill::before { content: ''; position: absolute; z-index: -1; inset: 0 0 calc(var(--aw) * -.5 - 40px); background: url(../play/img/hill.webp) 50% 0 / 160% 125vw no-repeat, linear-gradient(#0000 60vw, #5e9633 60vw); }
+  .gate { height: auto; min-height: 100svh; grid-template: auto auto 1fr / minmax(0, 1fr); padding: max(8px, 1.6svh) 0 calc(var(--aw) * .5 + 10px); overflow: clip; }
+  .gate::after { display: none; } .gate .logo { order: 1; width: min(80vw, 460px, 44svh); z-index: 2; } .gate .film { order: 2; width: 100%; margin-top: -9vw; } .gate .in { order: 3; grid-row: auto; width: 100%; align-content: space-evenly; gap: 4px; padding: 10.5vw 16px 0; }
+  .gate .big { font-size: clamp(27px, 7.8vw, 48px); } .gate .main { --w: min(67vw, 400px); } .gate .two { --w: min(47vw, 260px); } .gate .say { font-size: clamp(17px, 4.6vw, 26px); }
   .rides { display: block; padding: 0; } .rides::before { display: none; }
   .posters { display: block; padding: 0; margin: -7vw 0 0; max-width: none; }
   .poster { background: none; box-shadow: none; padding: 0; rotate: none; color: #fff; } .poster + .poster { margin-top: -14.5vw; } .poster .pal { display: none; }
@@ -184,7 +184,7 @@ footer { background: #16092e; padding: 26px 20px max(30px, env(safe-area-inset-b
   .world { overflow: clip; } .world::before { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(#150b45, #43208a 60%); opacity: 0; transition: opacity .3s; } .world.dark::before { opacity: 1; }
   .world .foot { position: relative; bottom: auto; padding-bottom: 46px; } .world .big { font-size: clamp(42px, 12vw, 72px); margin: 0 0 6px; translate: 0 -3vw; }
   .cards { padding: 10px 20px 14px; gap: 18px; } .cards button { flex-basis: clamp(78px, 21vw, 120px); aspect-ratio: 1; border-radius: 50%; }
-  .crowd { padding-bottom: clamp(170px, 46vw, 320px); } .crowd::after { content: ''; position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: calc(clamp(170px, 46vw, 320px) + 15vw); background: url(../play/img/hill.webp) 50% 0 / 135% auto no-repeat; } .walk { height: 330px; z-index: 3; }
+  .crowd { padding-bottom: clamp(170px, 46vw, 320px); } .crowd::after { content: ''; position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: calc(clamp(170px, 46vw, 320px) + 9.8vw); background: url(../play/img/hill.webp) 50% 0 / 160% 125vw no-repeat; } .walk { height: 330px; z-index: 3; }
   .listbox, .ask details { background: none; color: #fff; box-shadow: none; } .listbox p, .listbox small, .ask p { font-size: 17px; } .ask details { padding: 6px 4px; text-align: center; } .ask summary { font-size: 23px; text-shadow: var(--rim); } .ask a { color: var(--gold); } .listbox .msg.err { color: #ffd23f; } .listbox .msg.ok { color: #9dff8a; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; } .prop img + img { opacity: 0; } }
@@ -203,7 +203,7 @@ footer { background: #16092e; padding: 26px 20px max(30px, env(safe-area-inset-b
   <div class="film" data-film="hero" data-now></div>
   <h1 class="logo" id="logo"><span class="t">Loopa Park</span><img src="../play/img/logo-bare.webp" alt="" width="1436" height="702"></h1>
   <div class="in hill">
-    <i class="pal only-up" style="--ar: .568; --ph: 37vw; left: 1vw; bottom: calc(100% - 12vw); background-image: url(../play/img/c-shark.webp)"></i><i class="pal only-up" style="--ar: .505; --ph: 35vw; right: 1vw; bottom: calc(100% - 12.5vw); animation-delay: -.3s; background-image: url(../play/img/c-banana.webp)"></i><i class="pal only-up" style="--ar: .385; --ph: 29vw; right: 17vw; bottom: calc(100% - 9vw); animation-delay: -.45s; background-image: url(../play/img/c-dino.webp)"></i>
+    <i class="pal only-up" style="--ar: .568; --ph: 37vw; left: 1vw; bottom: calc(100% - 9.5vw); background-image: url(../play/img/c-shark.webp)"></i><i class="pal only-up" style="--ar: .505; --ph: 35vw; right: 1vw; bottom: calc(100% - 9.8vw); animation-delay: -.3s; background-image: url(../play/img/c-banana.webp)"></i><i class="pal only-up" style="--ar: .385; --ph: 29vw; right: 17vw; bottom: calc(100% - 7.6vw); animation-delay: -.45s; background-image: url(../play/img/c-dino.webp)"></i>
     <p class="big">Build it. Ride it. Scream.</p>
     <div class="acts">
       <a class="prop main k30" href="#list" data-list><img src="../play/img/p-cta.webp" alt="Get on the list" width="966" height="325"><img src="../play/img/p-cta-b.webp" alt="" width="966" height="325"></a>
@@ -266,7 +266,7 @@ footer { background: #16092e; padding: 26px 20px max(30px, env(safe-area-inset-b
 <footer><a href="../map/">Park map</a><a href="https://www.instagram.com/loopapark/" target="_blank" rel="noopener">Instagram</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy</a></footer>
 
 <script>
-const CFG = /*CFG*/{"url":"https://xirdyrvodzieqsuzcmyv.supabase.co","anon":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhpcmR5cnZvZHppZXFzdXpjbXl2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyMTg5NzgsImV4cCI6MjEwOTc5NDk3OH0.rhFU6zEreDXFGGWiSPB9il8DYDRRLr1eUJ38js3ATvA"}/*CFG*/, VER = '?' + /*VER*/1798450620/*VER*/;
+const CFG = /*CFG*/{"url":"https://xirdyrvodzieqsuzcmyv.supabase.co","anon":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhpcmR5cnZvZHppZXFzdXpjbXl2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyMTg5NzgsImV4cCI6MjEwOTc5NDk3OH0.rhFU6zEreDXFGGWiSPB9il8DYDRRLr1eUJ38js3ATvA"}/*CFG*/, VER = '?' + /*VER*/1798451862/*VER*/;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const IMG = "../play/img/", el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createElement(tag), o); e.append(...kids); return e; };
 // Apple's WebKit plays a transparent WebM with a black box round it: there the still pictures stay
