@@ -181,9 +181,10 @@ footer { background: #16092e; padding: 26px 20px max(30px, env(safe-area-inset-b
   .poster b { font-size: clamp(33px, 9.4vw, 58px); color: #fff; text-shadow: var(--rim); } .poster p { font: 400 clamp(18px, 4.9vw, 28px)/1.2 var(--d); letter-spacing: .015em; text-shadow: var(--rim); }
   .poster .n { background: none; box-shadow: none; padding: 0; rotate: none; color: var(--gold); font-size: clamp(27px, 7.4vw, 46px); text-shadow: var(--rim); }
   .seat, .world, .crowd { height: auto; min-height: 0; } .seat .film, .world .film, .crowd .film { margin-top: -7vw; } .seat { padding-bottom: 0; } .seat .film { aspect-ratio: 4 / 3.6; }
-  .world { overflow: clip; } .world::before { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(#150b45, #43208a 60%); opacity: 0; transition: opacity .3s; } .world.dark::before { opacity: 1; }
-  .world .foot { position: relative; bottom: auto; padding-bottom: 46px; } .world .big { font-size: clamp(42px, 12vw, 72px); margin: 0 0 6px; translate: 0 -3vw; }
-  .cards { padding: 10px 20px 14px; gap: 18px; } .cards button { flex-basis: clamp(78px, 21vw, 120px); aspect-ratio: 1; border-radius: 50%; }
+  .world { display: flex; flex-direction: column; overflow: clip; } .world::before { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(#150b45, #43208a 60%); opacity: 0; transition: opacity .3s; } .world.dark::before { opacity: 1; }
+  /* no grass here (the owner): the fourteen little pictures in the sky under the board, then the film down to the next awning, its name on the film's foot */
+  .world .foot { display: contents; } .world .cards { order: 1; position: relative; z-index: 1; margin-top: -4px; } .world .film { order: 2; margin-top: -9vw; } .world .big { order: 3; position: relative; z-index: 1; text-align: center; font-size: clamp(42px, 12vw, 72px); line-height: 1; margin: -1.26em 0 .26em; }
+  .cards { padding: 20px 20px 22px; gap: 18px; } .cards button { flex-basis: clamp(78px, 21vw, 120px); aspect-ratio: 1; border-radius: 50%; }
   .crowd { padding-bottom: clamp(170px, 46vw, 320px); } .crowd::after { content: ''; position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: calc(clamp(170px, 46vw, 320px) + 9.8vw); background: url(../play/img/hill.webp) 50% 0 / 160% 125vw no-repeat; } .walk { height: 330px; z-index: 3; }
   .listbox, .ask details { background: none; color: #fff; box-shadow: none; } .listbox p, .listbox small, .ask p { font-size: 17px; } .ask details { padding: 6px 4px; text-align: center; } .ask summary { font-size: 23px; text-shadow: var(--rim); } .ask a { color: var(--gold); } .listbox .msg.err { color: #ffd23f; } .listbox .msg.ok { color: #9dff8a; }
 }
@@ -230,7 +231,7 @@ footer { background: #16092e; padding: 26px 20px max(30px, env(safe-area-inset-b
   <div class="awning"></div>
   <h2 class="board"><img src="../play/img/p-h-world.webp" alt="One click. A whole world." loading="lazy"></h2>
   <div class="film" id="worldFilm"></div>
-  <div class="foot hill"><p class="big" id="worldName" aria-live="polite"></p><div class="cards" id="cards" role="group" aria-label="Pick a look"></div></div>
+  <div class="foot"><p class="big" id="worldName" aria-live="polite"></p><div class="cards" id="cards" role="group" aria-label="Pick a look"></div></div>
 </section>
 
 <section class="scene crowd" id="crowd" data-hour="18">
@@ -266,7 +267,7 @@ footer { background: #16092e; padding: 26px 20px max(30px, env(safe-area-inset-b
 <footer><a href="../map/">Park map</a><a href="https://www.instagram.com/loopapark/" target="_blank" rel="noopener">Instagram</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy</a></footer>
 
 <script>
-const CFG = /*CFG*/{"url":"https://xirdyrvodzieqsuzcmyv.supabase.co","anon":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhpcmR5cnZvZHppZXFzdXpjbXl2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyMTg5NzgsImV4cCI6MjEwOTc5NDk3OH0.rhFU6zEreDXFGGWiSPB9il8DYDRRLr1eUJ38js3ATvA"}/*CFG*/, VER = '?' + /*VER*/1798451862/*VER*/;
+const CFG = /*CFG*/{"url":"https://xirdyrvodzieqsuzcmyv.supabase.co","anon":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhpcmR5cnZvZHppZXFzdXpjbXl2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyMTg5NzgsImV4cCI6MjEwOTc5NDk3OH0.rhFU6zEreDXFGGWiSPB9il8DYDRRLr1eUJ38js3ATvA"}/*CFG*/, VER = '?' + /*VER*/1798452150/*VER*/;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const IMG = "../play/img/", el = (tag, o = {}, ...kids) => { const e = Object.assign(document.createElement(tag), o); e.append(...kids); return e; };
 // Apple's WebKit plays a transparent WebM with a black box round it: there the still pictures stay
